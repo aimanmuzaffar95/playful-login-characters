@@ -4,11 +4,7 @@ An animated login UI built with HTML, CSS, and JavaScript, featuring a cast of g
 
 ## Demo
 
-Add your demo GIF here.
-
-```md
-![Demo GIF](./path-to-your-gif.gif)
-```
+![Animation Demo](./animation.gif)
 
 ## What This Project Is
 
@@ -33,7 +29,7 @@ The result is a small but polished interface experiment that shows how much pers
 
 ## Why It Exists
 
-Most login screens are functional but forgettable. This project explores how small interactive details can make a familiar interface feel memorable without adding heavy frameworks or complex tooling. It is a UI animation study first and foremost, designed to be easy to open, inspect, and remix.
+I saw an interaction like this somewhere on social media, and it stuck in my mind. So I decided to build my own version over a weekend as a small UI animation experiment.
 
 ## Tech Stack
 
@@ -73,4 +69,4 @@ If you prefer, you can also serve the folder with any simple local server.
 
 ## License
 
-Add your preferred license here.
+MIT
