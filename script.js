@@ -33,6 +33,7 @@ document.addEventListener('mousemove', (event) => {
   targetMouseY = event.clientY;
 });
 
+// linear interpolation
 function lerp(start, end, amount) {
   return start + (end - start) * amount;
 }
@@ -196,7 +197,6 @@ loginBtn.addEventListener('mouseenter', () => {
   document.getElementById('orangeChar').style.animation = 'bounce 0.6s ease-in-out infinite';
   document.getElementById('yellowChar').style.animation = 'bounce 0.5s ease-in-out 0.15s infinite';
 
-  const orangeMouth = document.querySelector('.orange-half .mouth');
   orangeMouth.style.width = '28px';
   orangeMouth.style.height = '16px';
   orangeMouth.style.borderRadius = '0 0 16px 16px';
@@ -223,7 +223,6 @@ loginBtn.addEventListener('mouseleave', () => {
   });
   syncCharacterAttention();
 
-  const orangeMouth = document.querySelector('.orange-half .mouth');
   orangeMouth.style.width = '';
   orangeMouth.style.height = '';
   orangeMouth.style.borderRadius = '';
