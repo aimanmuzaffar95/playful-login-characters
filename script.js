@@ -1,12 +1,19 @@
 const characters = document.querySelectorAll('.character');
+const charactersStage = document.querySelector('.characters-stage');
 const passwordInput = document.getElementById('passwordInput');
+const passwordWrapper = document.querySelector('.password-wrapper');
 const emailInput = document.getElementById('emailInput');
 const loginBtn = document.getElementById('loginBtn');
 const togglePw = document.getElementById('togglePw');
+const orangeChar = document.getElementById('orangeChar');
+const orangeMouth = orangeChar.querySelector('.mouth');
+const yellowChar = document.getElementById('yellowChar');
+const yellowMouth = yellowChar.querySelector('.mouth');
 
 let mouseX = window.innerWidth / 2;
 let mouseY = window.innerHeight / 2;
 let isPasswordFocused = false;
+let isPasswordHovered = false;
 let isLoginHovered = false;
 let showPassword = false;
 let targetMouseX = mouseX;
@@ -30,17 +37,82 @@ function lerp(start, end, amount) {
   return start + (end - start) * amount;
 }
 
+function updateYellowMouthDirection(direction) {
+  const mouthLeft = direction >= 0 ? 54 : -2;
+
+  yellowMouth.style.left = `${mouthLeft}px`;
+}
+
+function getYellowMouthDirection(characterRect) {
+  const isCursorOverYellowChar =
+    mouseX >= characterRect.left &&
+    mouseX <= characterRect.right &&
+    mouseY >= characterRect.top &&
+    mouseY <= characterRect.bottom;
+
+  if (isCursorOverYellowChar) {
+    return 1;
+  }
+
+  const stageRect = charactersStage.getBoundingClientRect();
+  const stageCenterX = stageRect.left + stageRect.width / 2;
+
+  return mouseX < stageCenterX ? -1 : 1;
+}
+
+function shouldLookAway() {
+  return !isLoginHovered && !showPassword && (isPasswordFocused || isPasswordHovered);
+}
+
+function syncCharacterAttention() {
+  const lookAway = shouldLookAway();
+
+  characters.forEach((character) => {
+    character.classList.toggle('looking-away', lookAway);
+  });
+
+  if (lookAway) {
+    updateYellowMouthDirection(-1);
+    orangeMouth.style.setProperty('--orange-mouth-offset-x', '-4px');
+    orangeMouth.style.setProperty('--orange-mouth-height', '8px');
+  }
+}
+
+function updateOrangeMouth(characterRect) {
+  const characterCenterX = characterRect.left + characterRect.width / 2;
+  const characterCenterY = characterRect.top + characterRect.height / 2;
+  const mouthOffsetX = Math.max(-6, Math.min(6, (mouseX - characterCenterX) * 0.025));
+  const mouthHeight = Math.max(8, Math.min(13, 10 + (characterCenterY - mouseY) * 0.015));
+
+  orangeMouth.style.setProperty('--orange-mouth-offset-x', `${mouthOffsetX.toFixed(2)}px`);
+  orangeMouth.style.setProperty('--orange-mouth-height', `${mouthHeight.toFixed(2)}px`);
+}
+
 function updateEyes() {
   mouseX = lerp(mouseX, targetMouseX, 0.15);
   mouseY = lerp(mouseY, targetMouseY, 0.15);
 
-  if (isPasswordFocused || isLoginHovered) {
+  if (shouldLookAway()) {
     requestAnimationFrame(updateEyes);
     return;
   }
 
   characters.forEach((character) => {
+    const eyes = character.querySelector('.eyes');
     const pupils = character.querySelectorAll('.pupil');
+    const characterRect = character.getBoundingClientRect();
+    const characterCenterX = characterRect.left + characterRect.width / 2;
+    const eyesMaxShift = Math.min(5, characterRect.width * 0.04);
+    const eyesOffsetX = Math.max(
+      -eyesMaxShift,
+      Math.min(eyesMaxShift, (mouseX - characterCenterX) * 0.03)
+    );
+
+    eyes.style.setProperty('--eyes-offset-x', `${eyesOffsetX.toFixed(2)}px`);
+
+    if (character === orangeChar) {
+      updateOrangeMouth(characterRect);
+    }
 
     pupils.forEach((pupil) => {
       const eye = pupil.parentElement;
@@ -57,6 +129,10 @@ function updateEyes() {
       const moveY = (dy / Math.max(dist, 1)) * Math.min(maxMove, dist * 0.04);
 
       pupil.style.transform = `translate(calc(-50% + ${moveX}px), calc(-50% + ${moveY}px))`;
+
+      if (character === yellowChar) {
+        updateYellowMouthDirection(getYellowMouthDirection(characterRect));
+      }
     });
   });
 
@@ -67,10 +143,8 @@ requestAnimationFrame(updateEyes);
 
 passwordInput.addEventListener('focus', () => {
   isPasswordFocused = true;
-  characters.forEach((character) => {
-    character.classList.add('looking-away');
-    character.classList.remove('excited');
-  });
+  characters.forEach((character) => character.classList.remove('excited'));
+  syncCharacterAttention();
 });
 
 passwordInput.addEventListener('blur', () => {
@@ -81,7 +155,7 @@ passwordInput.addEventListener('blur', () => {
   setTimeout(() => {
     if (document.activeElement !== passwordInput) {
       isPasswordFocused = false;
-      characters.forEach((character) => character.classList.remove('looking-away'));
+      syncCharacterAttention();
     }
   }, 150);
 });
@@ -89,15 +163,25 @@ passwordInput.addEventListener('blur', () => {
 passwordInput.addEventListener('input', () => {
   if (!isPasswordFocused) {
     isPasswordFocused = true;
-    characters.forEach((character) => character.classList.add('looking-away'));
   }
+  syncCharacterAttention();
 });
 
 emailInput.addEventListener('focus', () => {
   if (isPasswordFocused) {
     isPasswordFocused = false;
-    characters.forEach((character) => character.classList.remove('looking-away'));
+    syncCharacterAttention();
   }
+});
+
+passwordWrapper.addEventListener('mouseenter', () => {
+  isPasswordHovered = true;
+  syncCharacterAttention();
+});
+
+passwordWrapper.addEventListener('mouseleave', () => {
+  isPasswordHovered = false;
+  syncCharacterAttention();
 });
 
 loginBtn.addEventListener('mouseenter', () => {
@@ -122,11 +206,13 @@ loginBtn.addEventListener('mouseenter', () => {
   blueMouth.style.height = '10px';
   blueMouth.style.borderRadius = '0 0 10px 10px';
 
-  const yellowMouth = document.querySelector('.yellow-dome .mouth');
-  yellowMouth.style.width = '22px';
-  yellowMouth.style.height = '3px';
-  yellowMouth.style.borderRadius = '2px';
-  yellowMouth.style.transform = 'translateX(-50%) rotate(8deg)';
+  updateOrangeMouth(orangeChar.getBoundingClientRect());
+  updateYellowMouthDirection(getYellowMouthDirection(yellowChar.getBoundingClientRect()));
+
+  yellowMouth.style.width = '62px';
+  yellowMouth.style.height = '7px';
+  yellowMouth.style.borderRadius = '999px';
+  yellowMouth.style.transform = 'none';
 });
 
 loginBtn.addEventListener('mouseleave', () => {
@@ -135,6 +221,7 @@ loginBtn.addEventListener('mouseleave', () => {
     character.classList.remove('excited');
     character.style.animation = 'none';
   });
+  syncCharacterAttention();
 
   const orangeMouth = document.querySelector('.orange-half .mouth');
   orangeMouth.style.width = '';
@@ -146,7 +233,6 @@ loginBtn.addEventListener('mouseleave', () => {
   blueMouth.style.height = '';
   blueMouth.style.borderRadius = '';
 
-  const yellowMouth = document.querySelector('.yellow-dome .mouth');
   yellowMouth.style.width = '';
   yellowMouth.style.height = '';
   yellowMouth.style.borderRadius = '';
@@ -158,17 +244,15 @@ togglePw.addEventListener('click', () => {
   passwordInput.type = showPassword ? 'text' : 'password';
 
   if (showPassword && isPasswordFocused) {
-    characters.forEach((character) => {
-      character.classList.remove('looking-away');
-    });
+    syncCharacterAttention();
 
     setTimeout(() => {
       if (isPasswordFocused && !showPassword) {
-        characters.forEach((character) => character.classList.add('looking-away'));
+        syncCharacterAttention();
       }
     }, 800);
   } else if (!showPassword && isPasswordFocused) {
-    characters.forEach((character) => character.classList.add('looking-away'));
+    syncCharacterAttention();
   }
 
   if (showPassword) {
@@ -182,7 +266,7 @@ document.addEventListener('click', (event) => {
   if (event.target !== passwordInput && event.target !== togglePw && !togglePw.contains(event.target)) {
     if (isPasswordFocused && document.activeElement !== passwordInput) {
       isPasswordFocused = false;
-      characters.forEach((character) => character.classList.remove('looking-away'));
+      syncCharacterAttention();
     }
   }
 });

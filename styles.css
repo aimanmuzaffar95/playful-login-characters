@@ -284,7 +284,7 @@ h1 {
   width: 120px;
   height: 140px;
   background: #f5c630;
-  border-radius: 60px 60px 8px 8px;
+  border-radius: 60px 60px 0 0;
   left: 280px;
   top: 280px;
   z-index: 3;
@@ -294,6 +294,8 @@ h1 {
   position: absolute;
   display: flex;
   gap: 0;
+  --eyes-offset-x: 0px;
+  --eyes-avoid-offset-x: 0px;
   transition: transform 0.08s ease-out;
 }
 
@@ -317,7 +319,7 @@ h1 {
 .blue-rect .eyes {
   top: 55px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--eyes-offset-x) + var(--eyes-avoid-offset-x)));
   gap: 24px;
 }
 
@@ -349,7 +351,7 @@ h1 {
 .black-rect .eyes {
   top: 40px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--eyes-offset-x) + var(--eyes-avoid-offset-x)));
   gap: 14px;
 }
 
@@ -375,7 +377,7 @@ h1 {
 .orange-half .eyes {
   top: 45px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--eyes-offset-x) + var(--eyes-avoid-offset-x)));
   gap: 20px;
 }
 
@@ -395,11 +397,13 @@ h1 {
 }
 
 .orange-half .mouth {
-  bottom: 40px;
+  --orange-mouth-offset-x: 0px;
+  --orange-mouth-height: 10px;
+  bottom: 46px;
   left: 50%;
-  transform: translateX(-50%);
+  transform: translateX(calc(-50% + var(--orange-mouth-offset-x)));
   width: 20px;
-  height: 10px;
+  height: var(--orange-mouth-height);
   border: none;
   background: #6b2a0d;
   border-radius: 0 0 12px 12px;
@@ -407,21 +411,21 @@ h1 {
 }
 
 .yellow-dome .eyes {
-  top: 45px;
-  left: 42%;
-  transform: translateX(-50%);
+  top: 36px;
+  left: 48%;
+  transform: translateX(calc(-50% + var(--eyes-offset-x) + var(--eyes-avoid-offset-x)));
   gap: 0;
 }
 
 .yellow-dome .eye {
-  width: 8px;
-  height: 8px;
+  width: 10px;
+  height: 10px;
   background: transparent;
 }
 
 .yellow-dome .pupil {
-  width: 7px;
-  height: 7px;
+  width: 9px;
+  height: 9px;
   background: #6b5a0d;
   top: 50%;
   left: 50%;
@@ -429,13 +433,13 @@ h1 {
 }
 
 .yellow-dome .mouth {
-  top: 70px;
-  left: 50%;
-  transform: translateX(-50%);
-  width: 30px;
-  height: 3px;
+  top: 60px;
+  left: -2px;
+  transform: none;
+  width: 66px;
+  height: 6px;
   background: #6b5a0d;
-  border-radius: 2px;
+  border-radius: 999px;
 }
 
 @keyframes fallFromTop {
@@ -491,6 +495,7 @@ h1 {
 }
 
 .character.looking-away .eyes {
+  --eyes-avoid-offset-x: -12px;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
@@ -499,7 +504,7 @@ h1 {
 }
 
 .blue-rect.looking-away .pupil {
-  transform: translate(-90%, -50%) !important;
+  transform: translate(-125%, -50%) !important;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
@@ -508,12 +513,12 @@ h1 {
 }
 
 .black-rect.looking-away .pupil {
-  transform: translate(-90%, -50%) !important;
+  transform: translate(-125%, -50%) !important;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
 .orange-half.looking-away .pupil {
-  transform: translate(-90%, -50%) !important;
+  transform: translate(-88%, -50%) !important;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
@@ -524,7 +529,7 @@ h1 {
 }
 
 .yellow-dome.looking-away .pupil {
-  transform: translate(-90%, -50%) !important;
+  transform: translate(-86%, -50%) !important;
   transition: transform 0.4s cubic-bezier(0.34, 1.56, 0.64, 1) !important;
 }
 
